@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IronCore Mechanics – Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --rust:   #C44B1B;
+    --steel:  #2B2F38;
+    --iron:   #1A1C22;
+    --chrome: #B8BEC9;
+    --yellow: #F5C518;
+    --white:  #F0EDE8;
+    --gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--iron);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  .cursor {
+    width: 14px; height: 14px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, width .2s, height .2s, background .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.big { width: 48px; height: 48px; background: var(--rust); }
+
+  /* ── Noise Overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .04;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    border-bottom: 1px solid rgba(184,190,201,.12);
+    background: rgba(26,28,34,.85);
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem;
+    letter-spacing: .1em;
+    color: var(--yellow);
+    text-decoration: none;
+  }
+  .logo span { color: var(--rust); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--chrome);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  nav ul a:hover { color: var(--yellow); }
+  .nav-cta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    background: var(--rust);
+    color: var(--white);
+    border: none;
+    padding: .55rem 1.4rem;
+    cursor: none;
+    transition: background .2s;
+  }
+  .nav-cta:hover { background: var(--yellow); color: var(--iron); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 8rem 3rem 5rem;
+    position: relative; z-index: 2;
+  }
+
+  .hero-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .25em;
+    color: var(--rust);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp .7s .2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 10vw, 11rem);
+    line-height: .92;
+    letter-spacing: -.01em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp .8s .4s forwards;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--rust);
+    -webkit-text-stroke: 2px var(--rust);
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--chrome);
+    max-width: 38ch;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp .8s .65s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp .8s .85s forwards;
+  }
+  .btn-primary {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    background: var(--rust);
+    color: var(--white);
+    border: none;
+    padding: .9rem 2.2rem;
+    cursor: none;
+    transition: background .2s, transform .15s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--yellow); color: var(--iron); transform: translateY(-2px); }
+  .btn-outline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--chrome);
+    border: 1px solid rgba(184,190,201,.35);
+    padding: .9rem 2.2rem;
+    cursor: none;
+    transition: border-color .2s, color .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  /* hero right – image stack */
+  .hero-right {
+    position: relative; overflow: hidden;
+  }
+  .hero-right img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: grayscale(60%) contrast(1.1);
+    opacity: 0;
+    animation: fadeIn 1.2s .3s forwards;
+  }
+  .hero-right::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, var(--iron) 0%, transparent 40%),
+                linear-gradient(to top, var(--iron) 0%, transparent 30%);
+  }
+
+  /* diagonal accent line */
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -2px;
+    width: 3px; height: 100%;
+    background: var(--rust);
+    z-index: 3;
+  }
+
+  /* stat chips */
+  .stats {
+    position: absolute; bottom: 5rem; right: 3rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    z-index: 4;
+    opacity: 0;
+    animation: fadeLeft .8s 1s forwards;
+  }
+  .stat {
+    background: rgba(26,28,34,.85);
+    border: 1px solid rgba(184,190,201,.15);
+    border-left: 3px solid var(--yellow);
+    padding: .8rem 1.4rem;
+    backdrop-filter: blur(8px);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--yellow);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    color: var(--chrome);
+    text-transform: uppercase;
+  }
+
+  /* scroll cue */
+  .scroll-cue {
+    position: absolute; bottom: 2rem; left: 3rem;
+    display: flex; align-items: center; gap: .8rem;
+    opacity: 0;
+    animation: fadeUp .8s 1.2s forwards;
+    z-index: 4;
+  }
+  .scroll-cue span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    color: var(--chrome);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 40px; height: 1px; background: var(--rust);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--yellow);
+    animation: slide 1.8s infinite;
+  }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--rust);
+    padding: .6rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+  }
+  .ticker-track {
+    display: inline-flex;
+    animation: ticker 22s linear infinite;
+  }
+  .ticker-track span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: .2em;
+    color: var(--white);
+    padding: 0 2.5rem;
+  }
+  .ticker-track span::before {
+    content: '⚙';
+    margin-right: 1.5rem;
+    opacity: .6;
+  }
+
+  /* ── ABOUT ── */
+  .about {
+    padding: var(--gap) 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .3em;
+    color: var(--rust);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .about h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+  .about p {
+    color: var(--chrome);
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+  .about-img {
+    position: relative;
+  }
+  .about-img img {
+    width: 100%; height: 500px;
+    object-fit: cover;
+    filter: grayscale(50%) contrast(1.1);
+    display: block;
+  }
+  .about-img::before {
+    content: '';
+    position: absolute;
+    bottom: -16px; right: -16px;
+    width: 100%; height: 100%;
+    border: 2px solid var(--rust);
+    z-index: -1;
+  }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .7rem;
+    margin-top: 1.5rem;
+  }
+  .skill-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    color: var(--chrome);
+    border: 1px solid rgba(184,190,201,.2);
+    padding: .5rem .9rem;
+    display: flex; align-items: center; gap: .5rem;
+    transition: border-color .2s, color .2s;
+  }
+  .skill-tag::before { content: '//'; color: var(--rust); }
+  .skill-tag:hover { border-color: var(--rust); color: var(--white); }
+
+  /* ── SERVICES ── */
+  .services {
+    padding: var(--gap) 2.5rem;
+    background: var(--steel);
+    clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%);
+    margin: 2rem 0;
+  }
+  .services-inner { max-width: 1300px; margin: 0 auto; }
+  .services-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 3rem;
+  }
+  .services h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 1;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+  }
+  .service-card {
+    background: var(--iron);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform .25s;
+  }
+  .service-card:hover { transform: translateY(-4px); }
+  .service-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 3px;
+    background: var(--rust);
+    transition: width .35s;
+  }
+  .service-card:hover::after { width: 100%; }
+  .service-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: rgba(196,75,27,.15);
+    line-height: 1;
+    position: absolute; top: 1rem; right: 1.5rem;
+  }
+  .service-icon {
+    font-size: 2rem;
+    margin-bottom: 1.2rem;
+  }
+  .service-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: .04em;
+    margin-bottom: .8rem;
+    color: var(--yellow);
+  }
+  .service-card p {
+    color: var(--chrome);
+    font-size: .95rem;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── PORTFOLIO / WORK ── */
+  .work {
+    padding: var(--gap) 2.5rem;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .work h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 1;
+    margin-bottom: 3rem;
+  }
+  .work-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 280px 280px;
+    gap: 1rem;
+  }
+  .work-item {
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .work-item:first-child { grid-row: span 2; }
+  .work-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(60%) contrast(1.1);
+    transition: transform .5s, filter .5s;
+    display: block;
+  }
+  .work-item:hover img { transform: scale(1.06); filter: grayscale(0%) contrast(1.05); }
+  .work-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,28,34,.9) 0%, transparent 60%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.5rem;
+    opacity: 0;
+    transition: opacity .35s;
+  }
+  .work-item:hover .work-overlay { opacity: 1; }
+  .work-overlay h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: .05em;
+    color: var(--yellow);
+  }
+  .work-overlay span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    color: var(--chrome);
+    text-transform: uppercase;
+  }
+
+  /* ── TESTIMONIAL ── */
+  .testimonial-section {
+    background: var(--rust);
+    padding: 5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .testimonial-section::before {
+    content: '"';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 25rem;
+    color: rgba(0,0,0,.15);
+    position: absolute; top: -6rem; left: 2rem;
+    line-height: 1;
+  }
+  .testimonial-section blockquote {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 300;
+    max-width: 800px; margin: 0 auto;
+    line-height: 1.6;
+    position: relative; z-index: 1;
+  }
+  .testimonial-section cite {
+    display: block;
+    margin-top: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: .2em;
+    font-style: normal;
+    opacity: .8;
+  }
+
+  /* ── CONTACT ── */
+  .contact {
+    padding: var(--gap) 2.5rem;
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: start;
+  }
+  .contact h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    line-height: 1; margin-bottom: 1.5rem;
+  }
+  .contact p { color: var(--chrome); font-weight: 300; line-height: 1.7; }
+  .contact-info { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .contact-row {
+    display: flex; gap: 1rem; align-items: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .8rem;
+    color: var(--chrome);
+    letter-spacing: .1em;
+  }
+  .contact-row strong { color: var(--yellow); min-width: 80px; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-form input,
+  .contact-form textarea {
+    background: var(--steel);
+    border: 1px solid rgba(184,190,201,.15);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    padding: .9rem 1.2rem;
+    outline: none;
+    transition: border-color .2s;
+    resize: none;
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus { border-color: var(--rust); }
+  .contact-form textarea { height: 130px; }
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder { color: rgba(184,190,201,.4); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(184,190,201,.1);
+    padding: 2rem 2.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1300px; margin: 0 auto;
+  }
+  footer p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .15em;
+    color: rgba(184,190,201,.4);
+    text-transform: uppercase;
+  }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .15em;
+    color: rgba(184,190,201,.4);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--yellow); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(28px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slide {
+    0%   { left: -100%; } 100% { left: 100%; }
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { height: 45vh; }
+    .about, .contact { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .work-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .work-item:first-child { grid-row: span 1; }
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#"><span>IRON</span>CORE</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Get a Quote</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">// Machine Mechanics &amp; Spare Parts Specialist</p>
+    <h1>BUILT<br/>TO<br/><em>LAST.</em></h1>
+    <p class="hero-sub">Precision engineering, industrial diagnostics, and OEM-grade spare parts supply — keeping your machinery running at peak performance.</p>
+    <div class="hero-actions">
+      <a href="#work" class="btn-primary">View Portfolio</a>
+      <a href="#contact" class="btn-outline">Start a Project</a>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1581093458791-9d17e3b232af?w=1200&auto=format&fit=crop&q=80" alt="Industrial machine workshop"/>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">18+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">340</div>
+        <div class="stat-label">Machines Serviced</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">99%</div>
+        <div class="stat-label">Uptime Guaranteed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Hydraulic Systems</span>
+    <span>Gear & Transmission</span>
+    <span>CNC Repair</span>
+    <span>Conveyor Overhaul</span>
+    <span>Pneumatic Systems</span>
+    <span>OEM Spare Parts</span>
+    <span>Predictive Maintenance</span>
+    <span>Welding & Fabrication</span>
+    <span>Hydraulic Systems</span>
+    <span>Gear & Transmission</span>
+    <span>CNC Repair</span>
+    <span>Conveyor Overhaul</span>
+    <span>Pneumatic Systems</span>
+    <span>OEM Spare Parts</span>
+    <span>Predictive Maintenance</span>
+    <span>Welding & Fabrication</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div>
+    <p class="section-label">// About</p>
+    <h2>FORGED IN THE FIELD</h2>
+    <p>With nearly two decades on factory floors and industrial sites, I deliver hands-on mechanical expertise that textbooks can't teach. My work spans heavy manufacturing, food processing, automotive assembly, and energy sectors.</p>
+    <p>Every machine tells a story — I listen to it through vibration, heat, sound, and data before recommending a course of action. Spare parts are sourced fast and right the first time.</p>
+    <div class="skills-grid">
+      <div class="skill-tag">CNC Machining</div>
+      <div class="skill-tag">Hydraulic Repair</div>
+      <div class="skill-tag">Gear Systems</div>
+      <div class="skill-tag">PLC Diagnostics</div>
+      <div class="skill-tag">Pneumatics</div>
+      <div class="skill-tag">Parts Sourcing</div>
+      <div class="skill-tag">Welding & Fab</div>
+      <div class="skill-tag">Preventive Maint.</div>
+    </div>
+  </div>
+  <div class="about-img">
+    <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=900&auto=format&fit=crop&q=80" alt="Mechanic at work"/>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <div class="services-header">
+      <div>
+        <p class="section-label">// What I Do</p>
+        <h2>CORE SERVICES</h2>
+      </div>
+      <a href="#contact" class="btn-outline">All Services →</a>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-icon">⚙️</div>
+        <h3>Machine Overhaul</h3>
+        <p>Full strip-down inspection, component replacement, precision re-assembly and calibration to factory tolerance — restoring full operational capacity.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-icon">🔧</div>
+        <h3>Breakdown Response</h3>
+        <p>Rapid on-site diagnostics within 4 hours. Fault isolation, root-cause analysis, and emergency repair to cut costly downtime to a minimum.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-icon">📦</div>
+        <h3>Spare Parts Supply</h3>
+        <p>Direct OEM and aftermarket parts sourcing. Bearings, seals, gears, actuators, sensors — delivered fast with full traceability documentation.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <div class="service-icon">📊</div>
+        <h3>Predictive Maintenance</h3>
+        <p>Vibration analysis, thermal imaging, and oil sampling to detect failures before they happen — maximising asset life and ROI.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05</div>
+        <div class="service-icon">🏭</div>
+        <h3>Hydraulic Systems</h3>
+        <p>Pump and valve reconditioning, cylinder re-sealing, circuit design, and contamination control for mobile and static hydraulic equipment.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06</div>
+        <div class="service-icon">🔩</div>
+        <h3>Custom Fabrication</h3>
+        <p>Bespoke bracket, fixture, and adaptor fabrication — MIG/TIG welding, CNC turning, and precision fitting for one-off engineering challenges.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO / WORK -->
+<section class="work" id="work">
+  <p class="section-label">// Portfolio</p>
+  <h2>RECENT WORK</h2>
+  <div class="work-grid">
+    <div class="work-item">
+      <img src="https://images.unsplash.com/photo-1565008576549-57569a49371d?w=900&auto=format&fit=crop&q=80" alt="Heavy industrial repair"/>
+      <div class="work-overlay">
+        <h4>Press Line Overhaul</h4>
+        <span>Automotive — 2024</span>
+      </div>
+    </div>
+    <div class="work-item">
+      <img src="https://images.unsplash.com/photo-1631549920688-e0a57c94aff5?w=600&auto=format&fit=crop&q=80" alt="CNC machine"/>
+      <div class="work-overlay">
+        <h4>CNC Spindle Rebuild</h4>
+        <span>Manufacturing — 2024</span>
+      </div>
+    </div>
+    <div class="work-item">
+      <img src="https://images.unsplash.com/photo-1581093450021-4a7360e9a6b5?w=600&auto=format&fit=crop&q=80" alt="Hydraulics"/>
+      <div class="work-overlay">
+        <h4>Hydraulic Circuit Retrofit</h4>
+        <span>Energy — 2023</span>
+      </div>
+    </div>
+    <div class="work-item">
+      <img src="https://images.unsplash.com/photo-1560472355-536de3962603?w=600&auto=format&fit=crop&q=80" alt="Conveyor system"/>
+      <div class="work-overlay">
+        <h4>Conveyor System Upgrade</h4>
+        <span>Food Processing — 2023</span>
+      </div>
+    </div>
+    <div class="work-item">
+      <img src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop&q=80" alt="Gearbox"/>
+      <div class="work-overlay">
+        <h4>Gearbox Reconditioning</h4>
+        <span>Mining — 2023</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial-section">
+  <blockquote>
+    "The press line had been down for 36 hours. Within 4 hours of calling, we had a diagnosis, parts on order, and a plan. Machine was running the next morning — saved us hundreds of thousands."
+    <cite>— Operations Director, Atlas Components Ltd.</cite>
+  </blockquote>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div>
+    <p class="section-label">// Contact</p>
+    <h2>LET'S GET TO WORK</h2>
+    <p>Whether it's an emergency breakdown or a planned overhaul, reach out and I'll get back to you within the hour during business hours.</p>
+    <div class="contact-info">
+      <div class="contact-row"><strong>PHONE</strong> +91 98400 00000</div>
+      <div class="contact-row"><strong>EMAIL</strong> ironcore@mechanics.in</div>
+      <div class="contact-row"><strong>BASE</strong> Chennai, Tamil Nadu</div>
+      <div class="contact-row"><strong>HOURS</strong> Mon–Sat 07:00–20:00</div>
+    </div>
+  </div>
+  <div class="contact-form">
+    <input type="text" placeholder="Your name" />
+    <input type="text" placeholder="Company / Site" />
+    <input type="email" placeholder="Email address" />
+    <textarea placeholder="Describe the machine, fault, or project…"></textarea>
+    <button class="btn-primary" style="border:none;cursor:none;">Send Message →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 IronCore Mechanics — Chennai, India</p>
+  <div class="footer-links">
+    <a href="#">LinkedIn</a>
+    <a href="#">WhatsApp</a>
+    <a href="#">Privacy</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .work-item, .service-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.service-card, .work-item, .skill-tag').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .6s ease, transform .6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
